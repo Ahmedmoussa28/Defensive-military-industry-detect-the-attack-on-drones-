@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+data/
+reports/
+.presentation-build/
+__pycache__/
+*.py[cod]
+certs/*.zip
+certs/**/*.key
+certs/**/*.crt
+certs/**/*.pem
+certs/**/*.p12
+certs/**/*.pfx

@@ -1,0 +1,5 @@
+elasticsearch==9.2.0
+requests==2.32.5
+fastapi==0.144.0
+uvicorn==0.54.0
+pymavlink>=2.4.49,<3

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070a0a">
+  <title>PEGASUS | استخبارات أمن الدرون</title>
+  <link rel="stylesheet" href="/style.css?v=pegasus-4">
+  <link rel="stylesheet" href="/pegasus.css?v=pegasus-4">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="PEGASUS">
+        <span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 42 12v12c0 10-7 17-18 20C13 41 6 34 6 24V12L24 4Z"/><path d="M12 27c7-1 13-7 19-16-1 8 2 12 8 13-7 2-11 6-15 13M13 32c5-2 9-5 13-9"/><circle cx="23" cy="23" r="2.3"/></svg></span>
+        <span class="brand-copy"><b>PEGA<span>SUS</span></b><small>UAV THREAT INTELLIGENCE</small></span>
+      </a>
+      <div class="workspace-label">مساحة العمل <span>محلية</span></div>
+      <nav class="nav-list" aria-label="التنقل الرئيسي">
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">◫</span>نظرة عامة</button>
+        <button class="nav-item" data-page="simulation"><span class="nav-icon">⌁</span>محاكاة وربط حي</button>
+        <button class="nav-item" data-page="alerts"><span class="nav-icon">◉</span>مركز التنبيهات <i id="nav-alert-count">0</i></button>
+        <button class="nav-item" data-page="events"><span class="nav-icon">⌁</span>سجل الرحلات</button>
+        <button class="nav-item" data-page="ingest"><span class="nav-icon">⇧</span>استيراد سجل</button>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="ai-status-card">
+        <div class="ai-card-top"><span class="ai-spark">✳</span><span id="ollama-side-status" class="tiny-state">غير متصل</span></div>
+        <strong>مساعد Ollama المحلي</strong>
+        <p>تحليل التنبيهات وتشغيله بالكامل على جهازك.</p>
+        <button class="text-link" id="ai-howto">طريقة التفعيل <span>←</span></button>
+      </div>
+      <div class="sidebar-footer"><span class="avatar">AS</span><span><b>محلل محلي</b><small>محاكاة · ملف · بث موحّد</small></span><span class="more">•••</span></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>مركز العمليات</span><b>/</b><strong id="breadcrumb-current">نظرة عامة</strong></div>
+        <div class="top-actions">
+          <div class="connection"><span class="pulse-dot" id="connection-dot"></span><span id="connection-text">جارٍ الاتصال</span><span class="source-mode-label" id="source-mode">المحاكاة متوقفة</span></div>
+          <button class="sound-button" id="sound-button" type="button" aria-pressed="false" title="تفعيل صوت التنبيهات">♪ <span>الصوت مغلق</span></button>
+          <button class="icon-button" id="refresh-button" title="تحديث البيانات" aria-label="تحديث البيانات">↻</button>
+          <a class="kibana-link" href="http://localhost:5601" target="_blank" rel="noreferrer">Kibana <span>↗</span></a>
+          <div class="profile-dot">E</div>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page-section visible" id="page-overview">
+          <div class="page-heading">
+            <div><div class="eyebrow"><span></span> PEGASUS / DEFENSIVE FLIGHT INTELLIGENCE</div><h1><em>مركز استخبارات الدرون</em></h1><p>راقب بيانات المحاكاة أو السجلات المستوردة أو أي موصل متوافق يرسل قياسات موحّدة.</p></div>
+            <div class="heading-meta"><span class="sim-badge"><span>↥</span> سجلات مرفوعة</span><span id="last-updated">—</span></div>
+          </div>
+
+          <section class="hero-banner">
+            <div class="hero-copy"><div class="hero-kicker"><span class="live-indicator"></span> DEFENSIVE INTELLIGENCE CONSOLE · LOCAL</div><h2>شغّل محاكاة حيّة.<br><span>وشاهد القواعد تطلق التنبيهات.</span></h2><p>المحاكاة تولّد مسارات وأحداثًا طبيعية ومشبوهة وتفحصها قواعد Elastic. ويمكن لأي موصل يترجم بروتوكول طائرته إلى مخطط البيانات الموحد أن يرسل قياساته الحية.</p><button class="hero-button" data-jump="simulation">افتح المحاكاة والربط <span>←</span></button></div>
+            <div class="radar-art" aria-hidden="true"><div class="radar-circle circle-one"></div><div class="radar-circle circle-two"></div><div class="radar-circle circle-three"></div><div class="radar-sweep"></div><span class="radar-center">✦</span><span class="radar-point point-a"></span><span class="radar-point point-b"></span><span class="radar-point point-c"></span><span class="radar-label label-a">SIMULATED LIVE</span><span class="radar-label label-b">ADAPTER READY</span></div>
+            <div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
+          </section>
+
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon cyan">⌁</span><span class="metric-caption">آخر 15 دقيقة</span></div><div class="metric-value" id="metric-events">—</div><div class="metric-bottom"><span class="metric-trend">●</span> حدث تليمترية</div><div class="metric-spark spark-cyan"></div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon coral">◉</span><span class="metric-caption">بحاجة للمراجعة</span></div><div class="metric-value" id="metric-open">—</div><div class="metric-bottom"><span class="metric-trend coral-text">●</span> تنبيه مفتوح</div><div class="metric-spark spark-coral"></div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon amber">⌖</span><span class="metric-caption">درجة خطورة مرتفعة</span></div><div class="metric-value" id="metric-risk">—</div><div class="metric-bottom"><span class="metric-trend amber-text">●</span> يحتاج انتباهًا</div><div class="metric-spark spark-amber"></div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon violet">✳</span><span class="metric-caption">محرك التحليل</span></div><div class="metric-value model-value" id="metric-ai">—</div><div class="metric-bottom" id="metric-ai-caption">Ollama المحلي</div><div class="metric-spark spark-violet"></div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">محاكاة · بث حي · ملفات</span><h3>حركة الأحداث</h3></div><span class="panel-period">آخر الأحداث</span></div><div class="chart-legend"><span><i class="legend-line cyan-line"></i>كل الأحداث</span><span><i class="legend-line coral-line"></i>أحداث طابقت قاعدة</span></div><div class="chart-wrap"><canvas id="traffic-chart"></canvas></div><div class="chart-axis"><span>الأقدم</span><span>الآن</span></div></section>
+            <section class="panel fleet-panel"><div class="panel-heading"><div><span class="panel-kicker">أجهزة لها قياسات مستلمة</span><h3>الطائرات الظاهرة في النظام</h3></div><span class="fleet-count"><i></i> مصادر البيانات</span></div><div id="fleet-list" class="fleet-list"></div><div class="fleet-foot"><span class="tiny-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>من آخر القياسات المستلمة</span></div></section>
+          </div>
+
+          <section class="panel alerts-panel"><div class="panel-heading"><div><span class="panel-kicker">الأولوية الآن</span><h3>أحدث التنبيهات</h3></div><button class="panel-link" data-jump="alerts">عرض الكل <span>←</span></button></div><div id="overview-alerts" class="alert-list"><div class="empty-state">جارٍ تحميل التنبيهات…</div></div></section>
+          <footer class="page-footer"><span>PEGASUS <b>·</b> DEFENSIVE UAV INTELLIGENCE</span><span>المحاكاة لا تتصل بطائرة فعلية · المصادر الحية تحتاج موصلًا متوافقًا</span></footer>
+        </section>
+
+        <section class="page-section" id="page-simulation">
+          <div class="page-heading simple-heading"><div><div class="eyebrow"><span></span> LIVE TELEMETRY LAB</div><h1>المحاكاة <em>والربط الحي</em></h1><p>ابدأ تدفقًا تجريبيًا الآن، أو اربط موصلًا يقرأ بروتوكول الطائرة ويرسل القياسات بالمخطط الموحد.</p></div><span class="sim-badge" id="sim-state-badge">المحاكي متوقف</span></div>
+          <div class="sim-layout">
+            <section class="panel sim-control-panel">
+              <div class="panel-heading"><div><span class="panel-kicker">DEMO STREAM</span><h3>محاكي بيانات الطيران</h3></div><span class="source-pill simulated">تجريبي فقط</span></div>
+              <p class="sim-description">يولّد المحاكي ثلاث طائرات افتراضية. يرسل حدثًا كل ثانيتين: حركة طبيعية، ثم حالات اختبار مثل انقطاع الرابط أو خلل سلامة الموقع. بيانات المحاكاة مميزة بوضوح ولا تختلط ببث حي.</p>
+              <div class="sim-actions"><button class="primary-action" id="simulation-start">▶ ابدأ البث التجريبي</button><button class="secondary-action" id="simulation-stop" disabled>■ أوقف البث</button><span id="simulation-generated">0 حدث</span></div>
+              <div class="sim-rule-note"><b>مسار التنبيه:</b> يرسل المحاكي السجل إلى Elasticsearch، ثم تفحصه قواعد Elastic Security المجدولة. قد يستغرق ظهور تنبيه القاعدة حتى دورة الفحص التالية، بحد أقصى دقيقة.</div>
+            </section>
+            <section class="panel connector-panel">
+              <div class="panel-heading"><div><span class="panel-kicker">LIVE TELEMETRY · PROTOCOL, NOT BRAND</span><h3>من أين تدخل بيانات الدرون؟</h3></div><span class="source-pill live">UDP · 14560</span></div>
+              <p class="sim-description"><b>MAVLink بروتوكول بيانات، مش ماركة.</b> لو محطة التحكم تبث MAVLink، أي شركة تستخدمه تدخل من نفس المنفذ. وجّه البث المصرح به من برنامج التحكم على هذا الكمبيوتر إلى <code>127.0.0.1:14560</code>. لا تلصق البيانات هنا؛ المستقبل يقرأ البث تلقائيًا ويضيف معرّف النظام.</p>
+              <div class="sim-rule-note"><b>حالة مستقبل MAVLink:</b> <span id="mavlink-status">جارٍ التحقق من المستمع…</span></div>
+              <div class="sim-rule-note"><b>المسار:</b> محطة التحكم ← UDP 14560 ← Elasticsearch ← قواعد Elastic Security ← التنبيه في الواجهة وKibana. يصل القياس فورًا؛ دورة فحص القواعد قد تؤخر التنبيه حتى دقيقة.</div>
+              <details class="connector-details">
+                <summary>لو الطائرة لا تبث MAVLink: موصل SDK أو JSON</summary>
+                <p class="sim-description">هنا فقط يتغير الموصل: يقرأ صيغة الشركة ويحّولها إلى الحقول الموحدة، ثم يرسلها إلى API. بيانات الطائرة نفسها لا تُكتب في الصفحة.</p>
+                <code class="endpoint-code">http://localhost:8080/api/live/telemetry</code>
+                <pre class="json-example">Authorization: Bearer &lt;INGEST_API_KEY&gt;
+{"drone_id":"UAV-01","source_protocol":"adapter-name","gps":{"lat":30.04,"lon":31.23,"integrity_ok":true},"signal":{"strength":82},"link":{"quality":90,"connected":true},"flight":{"altitude_m":80,"speed_m_s":12,"battery_percent":95}}</pre>
+                <div class="sim-rule-note">المفتاح محلي في ملف <code>.env</code>. لا ترسله لأحد ولا تضعه في صفحة عامة.</div>
+              </details>
+              <div class="sim-rule-note">لو عندك ملف محفوظ بعد الرحلة، استخدم «استيراد سجلّات»؛ الصيغ المدعومة JSON وJSONL وCSV. هذا ليس بثًا حيًا.</div>
+            </section>
+          </div>
+          <section class="panel device-register-panel">
+            <div class="panel-heading"><div><span class="panel-kicker">DEVICE REGISTRATION · ELASTIC</span><h3>سجّل الدرون هنا</h3></div><span class="source-pill live">حفظ مباشر</span></div>
+            <p class="sim-description">املأ بيانات الطائرة مرة واحدة. تُحفظ في سجل الأجهزة داخل Elasticsearch وتظهر في قائمة المصادر. التسجيل وحده لا يتصل بالطائرة ولا يولّد سجلات.</p>
+            <form id="device-register-form" class="device-register-form">
+              <label>معرّف من اختيارك<input name="drone_id" required maxlength="64" placeholder="مثال: UAV-01" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}" title="إنجليزي، أرقام، - _ . فقط"></label>
+              <label>الشركة المصنّعة<input name="manufacturer" required maxlength="80" placeholder="مثال: DJI أو PX4-based"></label>
+              <label>الموديل<input name="model" required maxlength="100" placeholder="اسم/رقم الموديل كما على الجهاز"></label>
+              <label>مصدر البيانات
+                <select name="protocol"><option value="mavlink">MAVLink · PX4 / ArduPilot</option><option value="vendor_sdk">SDK خاص بالشركة · يحتاج موصلًا</option><option value="json_api">موصل JSON/API</option></select>
+              </label>
+              <label>رقم MAVLink للنظام <span class="field-optional">اختياري</span><input name="mavlink_system_id" type="number" min="1" max="255" placeholder="1–255؛ اتركه فارغًا لو لا تعرفه"></label>
+              <button class="primary-action" type="submit" id="device-register-submit">احفظ بيانات الدرون في Elastic</button>
+            </form>
+            <div id="device-register-status" class="sim-rule-note" role="status" aria-live="polite">الشركة والموديل للتعريف فقط. MAVLink هو الذي يحدد مسار الاستقبال؛ يلزم بث محطة التحكم إلى UDP 14560، وربط رقم النظام إن أردت ربطه بمعرّفك.</div>
+          </section>
+          <div class="sim-metrics" aria-label="نتائج جلسة المحاكاة الحالية"><article><small>إيجابيات صحيحة · الجلسة الحالية</small><b id="sim-tp">—</b></article><article><small>إنذارات كاذبة · الجلسة الحالية</small><b id="sim-fp">—</b></article><article><small>هجمات اختبار لم تُكتشف · الجلسة الحالية</small><b id="sim-fn">—</b></article><article><small>بانتظار دورة Elastic</small><b id="sim-pending">—</b></article></div>
+          <p class="metrics-caveat">العدادات تخص جلسة المحاكاة الحالية فقط؛ عند توقفها تظهر صفرًا. لا تخلطها ببيانات طائرة حقيقية. مع المصدر الحي، يراجع المحلل التنبيه ويسجله «مؤكدًا» أو «إنذارًا كاذبًا».</p>
+          <div class="sim-layout lower">
+            <section class="panel"><div class="panel-heading"><div><span class="panel-kicker">DEVICE INVENTORY</span><h3>مصادر ظهرت في آخر البيانات</h3></div><span id="device-count" class="panel-period">0 جهاز</span></div><div id="live-device-list" class="device-list"><div class="empty-state">ابدأ المحاكاة لإظهار الطائرات الافتراضية.</div></div></section>
+            <section class="panel"><div class="panel-heading"><div><span class="panel-kicker">LOCAL TRACK VIEW</span><h3>مسار الموقع المستلم</h3></div><span class="panel-period">إحداثيات فقط، بلا خرائط خارجية</span></div><div class="track-canvas-wrap"><canvas id="live-track-canvas"></canvas></div><div id="track-caption" class="track-caption">لا توجد إحداثيات مستلمة بعد.</div></section>
+          </div>
+        </section>
+
+        <section class="page-section" id="page-alerts">
+          <div class="page-heading simple-heading"><div><div class="eyebrow"><span></span> LOG REVIEW</div><h1>مركز <em>التنبيهات</em></h1><p>افحص الحدث والدليل، ثم سجّل حكم المحلل: هجوم مؤكد أو إنذار كاذب.</p></div><span class="sim-badge"><span>⌁</span> قواعد Elastic Security</span></div>
+          <div class="filter-row"><div class="search-box"><span>⌕</span><input id="alert-search" placeholder="ابحث باسم الطائرة أو نوع التنبيه" autocomplete="off"></div><button class="filter-chip active" data-filter="all">الكل</button><button class="filter-chip" data-filter="open">مفتوح</button><button class="filter-chip" data-filter="ai">حلله Ollama</button></div>
+          <div id="alerts-full" class="alerts-full"><div class="empty-state">جارٍ تحميل التنبيهات…</div></div>
+        </section>
+
+        <section class="page-section" id="page-events">
+          <div class="page-heading simple-heading"><div><div class="eyebrow"><span></span> FLIGHT TELEMETRY</div><h1>سجل <em>الرحلات</em></h1><p>كل القياسات المستلمة من الملفات والمحاكاة والموصلات الحية.</p></div><span class="sim-badge"><span>⌁</span> مصدر موضح لكل سجل</span></div>
+          <div class="panel events-panel"><div class="panel-heading"><div><span class="panel-kicker">بيانات الطيران</span><h3>الأحداث التي فحصتها القواعد</h3></div><div class="table-tools"><span id="event-total">— حدث</span></div></div><div class="table-scroll"><table><thead><tr><th>الوقت</th><th>الجهاز</th><th>السيناريو / التصنيف</th><th>GPS</th><th>ارتفاع / سرعة</th><th>البطارية</th><th>الإشارة</th><th>المصدر</th><th>نتيجة القواعد</th></tr></thead><tbody id="events-body"><tr><td colspan="9" class="empty-state">جارٍ تحميل السجلات…</td></tr></tbody></table></div></div>
+        </section>
+
+        <section class="page-section" id="page-ingest">
+          <div class="page-heading simple-heading"><div><div class="eyebrow"><span></span> LOG INGESTION</div><h1>استيراد <em>سجلّاتك</em></h1><p>ارفع ملفًا محفوظًا لتحليله بعد الرحلة؛ استخدم صفحة المحاكاة للبيانات الحية.</p></div><span class="sim-badge"><span>↥</span> حتى 10 MB</span></div>
+          <div class="ingest-layout">
+            <section class="panel ingest-panel">
+              <div class="panel-heading"><div><span class="panel-kicker">الخطوة الأولى</span><h3>اختار ملف السجل</h3></div><span class="file-types">JSON · JSONL · CSV</span></div>
+              <input id="log-file" type="file" accept=".json,.jsonl,.ndjson,.csv,.txt" hidden>
+              <button class="drop-zone" id="drop-zone" type="button"><span class="drop-icon">⇧</span><b>اسحب الملف هنا أو اضغط للاختيار</b><small>JSON / JSONL / CSV · حد أقصى 10 ميجابايت</small><span class="selected-file" id="selected-file">لم يتم اختيار ملف</span></button>
+              <div class="ingest-actions"><a href="/samples/uav-testbed-sample.jsonl" download>تنزيل عينة بحثية حقيقية موسومة (ليست من درونك) <span>↙</span></a><button id="upload-button" disabled>استورد وافحص في Elastic <span>←</span></button></div>
+              <div class="ingest-result" id="ingest-result" aria-live="polite"></div>
+            </section>
+            <section class="panel format-panel"><span class="panel-kicker">قواعد Elastic النشطة</span><h3>مؤشرات تفحصها القواعد</h3><ul><li><i class="bullet coral"></i> فشل سلامة GPS أو قفزة موقع مقدارها 500 متر فأكثر.</li><li><i class="bullet coral"></i> تشويش محتمل أو هبوط قوة/جودة الإشارة إلى 20 أو أقل.</li><li><i class="bullet coral"></i> فقد رابط التحكم أو أمر تحكم معلّم بأنه غير مصرح.</li><li><i class="bullet amber"></i> تجاوز geofence إذا سجّله الحقل صراحةً.</li><li><i class="bullet amber"></i> تصنيفات DoS وReplay وEvil Twin وFDI في العينة البحثية فقط.</li></ul><div class="format-note"><b>مهم</b><p>التنبيه إشارة للمراجعة وليس إثباتًا لهجوم. قواعد العينة تعتمد على تصنيفها البحثي، ولا تكتشف هجومًا مجهولًا من PCAP خام.</p></div></section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal-backdrop" id="ai-modal" aria-hidden="true"><div class="modal"><button class="modal-close" id="modal-close" aria-label="إغلاق">×</button><span class="ai-spark large">✳</span><h3>شغّل مساعد Ollama</h3><p>المساعد يعمل محليًا على جهازك. افتح PowerShell داخل مجلد المشروع وشغّل الأمرين التاليين:</p><code>docker compose --profile ai up -d ollama</code><code>docker compose exec ollama ollama pull llama3.2:3b</code><small>التنزيل الأول يحتاج اتصال إنترنت ومساحة تخزين. بعده اضغط «حلل بواسطة Ollama» داخل أي تنبيه.</small></div></div>
+  <script src="/app.js?v=mavlink-ready-1"></script>
+</body>
+</html>

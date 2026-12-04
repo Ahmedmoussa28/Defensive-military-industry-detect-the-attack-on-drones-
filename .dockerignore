@@ -1,0 +1,8 @@
+.env
+.git
+reports/
+data/
+frontend/
+nginx.conf
+__pycache__/
+*.py[cod]

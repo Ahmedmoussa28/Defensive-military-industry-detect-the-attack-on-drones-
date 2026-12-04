@@ -1,0 +1,185 @@
+name: drone-siem
+services:
+  certificates:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-9.5.6}
+    user: "0"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >-
+        set -e;
+        mkdir -p /certs;
+        if [ ! -f /certs/ca.zip ]; then
+          bin/elasticsearch-certutil ca --silent --pem --out /certs/ca.zip;
+        fi
+    volumes:
+      - certsdata:/certs
+    restart: "no"
+
+  extract-ca:
+    image: python:3.13-alpine
+    depends_on:
+      certificates: { condition: service_completed_successfully }
+    user: "0"
+    entrypoint: ["python", "-c"]
+    command: ["import zipfile; from pathlib import Path; root=Path('/certs'); zipfile.ZipFile(root/'ca.zip').extractall(root)"]
+    volumes:
+      - certsdata:/certs
+    restart: "no"
+
+  node-certificates:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-9.5.6}
+    depends_on:
+      extract-ca: { condition: service_completed_successfully }
+    user: "0"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >-
+        set -e;
+        if [ ! -f /certs/certs.zip ]; then
+          bin/elasticsearch-certutil cert --silent --pem --in /config/instances.yml --ca-cert /certs/ca/ca.crt --ca-key /certs/ca/ca.key --out /certs/certs.zip;
+        fi
+    volumes:
+      - certsdata:/certs
+      - ./certs/instances.yml:/config/instances.yml:ro
+    restart: "no"
+
+  extract-certificates:
+    image: python:3.13-alpine
+    depends_on:
+      node-certificates: { condition: service_completed_successfully }
+    user: "0"
+    entrypoint: ["python", "/extract.py"]
+    volumes:
+      - certsdata:/certs
+      - ./certs/extract.py:/extract.py:ro
+    restart: "no"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-9.5.6}
+    depends_on:
+      extract-certificates: { condition: service_completed_successfully }
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "true"
+      xpack.security.http.ssl.certificate: certs/certs/elasticsearch/elasticsearch.crt
+      xpack.security.http.ssl.key: certs/certs/elasticsearch/elasticsearch.key
+      xpack.security.http.ssl.certificate_authorities: certs/ca/ca.crt
+      xpack.security.transport.ssl.enabled: "false"
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?Copy .env.example to .env and set ELASTIC_PASSWORD}
+      ES_JAVA_OPTS: -Xms2g -Xmx2g
+      bootstrap.memory_lock: "true"
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+      - certsdata:/usr/share/elasticsearch/config/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl --cacert config/certs/ca/ca.crt -fsS -u elastic:$${ELASTIC_PASSWORD} https://localhost:9200/_cluster/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  setup:
+    image: curlimages/curl:8.12.1
+    user: "0"
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    environment:
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?Set ELASTIC_PASSWORD in .env}
+    volumes:
+      - certsdata:/certs:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        curl --cacert /certs/ca/ca.crt -fsS -u "elastic:$${ELASTIC_PASSWORD}"
+        -H 'Content-Type: application/json'
+        -X POST https://elasticsearch:9200/_security/user/kibana_system/_password
+        -d "{\"password\":\"$${ELASTIC_PASSWORD}\"}"
+    restart: "no"
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:${ELASTIC_VERSION:-9.5.6}
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    environment:
+      ELASTICSEARCH_HOSTS: https://elasticsearch:9200
+      ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES: /usr/share/kibana/config/certs/ca/ca.crt
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: ${ELASTIC_PASSWORD:?Set ELASTIC_PASSWORD in .env}
+      XPACK_SECURITY_ENCRYPTIONKEY: local-lab-encryption-key-change-this-32chars
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: local-lab-saved-objects-change-this-32chars
+      XPACK_REPORTING_ENCRYPTIONKEY: local-lab-reporting-change-this-32chars
+    volumes:
+      - certsdata:/usr/share/kibana/config/certs:ro
+    ports:
+      - "127.0.0.1:5601:5601"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5601/api/status >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    volumes:
+      - ollamadata:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  detector:
+    build: .
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+      kibana: { condition: service_healthy }
+    environment:
+      ES_URL: https://elasticsearch:9200
+      ES_CA_CERT: /certs/ca/ca.crt
+      ES_USERNAME: elastic
+      ES_PASSWORD: ${ELASTIC_PASSWORD:?Set ELASTIC_PASSWORD in .env}
+      KIBANA_URL: http://kibana:5601
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      AI_ENABLED: ${AI_ENABLED:-true}
+      AI_AUTO_ANALYZE: ${AI_AUTO_ANALYZE:-false}
+      AI_INTERVAL_SECONDS: ${AI_INTERVAL_SECONDS:-60}
+      INGEST_API_KEY: ${INGEST_API_KEY:-}
+      REPORT_DIR: /app/reports
+      MAVLINK_ENABLED: "true"
+      MAVLINK_UDP_PORT: "14560"
+    volumes:
+      - certsdata:/certs:ro
+      - ./reports:/app/reports
+    expose:
+      - "8000"
+    ports:
+      - "127.0.0.1:14560:14560/udp"
+    restart: unless-stopped
+
+  web:
+    image: nginx:1.27-alpine
+    depends_on:
+      detector: { condition: service_started }
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+
+volumes:
+  esdata:
+  ollamadata:
+  certsdata:
